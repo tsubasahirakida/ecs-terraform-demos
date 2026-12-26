@@ -31,7 +31,7 @@ resource "aws_ecs_service" "app" {
     bake_time_in_minutes = local.enable_blue_green ? var.bake_time_in_minutes : null
   }
 
-  # サーキットブレーカーはローリング更新だけで使える。
+  # Blue/Green でも使えるが、このデモでは試していないので、ローリング更新のときだけ付ける。
   dynamic "deployment_circuit_breaker" {
     for_each = local.enable_blue_green ? [] : [1]
 
