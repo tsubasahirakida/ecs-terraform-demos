@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ja">
+<meta charset="utf-8">
+<!--
+  全体図。以後の章では、強調する部分を URL のクエリで指定して書き出す。
+  例: architecture-and-cost-overview.html?focus=vpc,subnets,igw,sg-alb,sg-task
+  指定できる名前は、下の SVG の id から "g-" を除いたもの。
+  線の使い分け: 破線は任意のリソース、点線はセキュリティグループ、灰色の線はリージョン。
+
+  書き出し（このフォルダで実行。出力先とファイル名は章に合わせて変える）:
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless=new --hide-scrollbars \
+    --force-device-scale-factor=2 --window-size=820,680 \
+    --screenshot=out.png "file://$PWD/architecture-and-cost-overview.html?focus=alb"
+-->
+<style>
+  html, body { margin: 0; padding: 0; background: #fff; }
+  svg { display: block; font-family: "Hiragino Sans", "Noto Sans JP", sans-serif; fill: #1a1a1a; }
+  .h { font-size: 16px; font-weight: 700; }
+  .t { font-size: 13px; }
+  .box { fill: #fff; stroke: #1a1a1a; stroke-width: 1.5; }
+  .area { fill: none; stroke: #1a1a1a; stroke-width: 1.5; }
+  .region { fill: none; stroke: #999; stroke-width: 2.5; }
+  .dash { stroke-dasharray: 7 5; }
+  .dot { stroke-dasharray: 2 4; stroke-width: 2; }
+  .shade { fill: #f2f2f2; }
+  .line { fill: none; stroke: #1a1a1a; stroke-width: 1.8; marker-end: url(#a); }
+  .bus { fill: none; stroke: #1a1a1a; stroke-width: 1.8; }
+  .star { display: none; }
+  .focus .box, .focus .area { stroke-width: 5.5; }
+  .focus .star { display: inline; }
+</style>
+<svg width="820" height="680" viewBox="0 0 820 680">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z"/>
+    </marker>
+  </defs>
+
+  <!-- リージョンと VPC の枠は先に描く -->
+  <rect class="region" x="10" y="92" width="800" height="576" rx="12"/>
+  <text class="t" x="26" y="655">AWS（東京リージョン）</text>
+
+  <g id="g-vpc">
+    <rect class="area" x="22" y="168" width="482" height="466" rx="10"/>
+    <text class="h" x="36" y="194"><tspan class="star">★ </tspan>VPC</text>
+  </g>
+
+  <g id="g-subnets">
+    <rect class="area shade" x="30" y="316" width="230" height="310" rx="6"/>
+    <rect class="area shade" x="266" y="316" width="230" height="310" rx="6"/>
+    <text class="t" x="145" y="615" text-anchor="middle"><tspan class="star">★ </tspan>パブリックサブネット 1（AZ 1）</text>
+    <text class="t" x="381" y="615" text-anchor="middle"><tspan class="star">★ </tspan>パブリックサブネット 2（AZ 2）</text>
+  </g>
+
+  <g id="g-user">
+    <rect class="box" x="192" y="16" width="140" height="46" rx="8"/>
+    <text class="h" x="262" y="45" text-anchor="middle"><tspan class="star">★ </tspan>利用者</text>
+  </g>
+
+  <path class="line" d="M262 62 L262 150"/>
+  <text class="t" x="272" y="82">HTTP</text>
+
+  <g id="g-dns">
+    <rect class="box dash" x="24" y="104" width="196" height="46" rx="6"/>
+    <text class="h" x="122" y="124" text-anchor="middle"><tspan class="star">★ </tspan>Route 53 と ACM</text>
+    <text class="t" x="122" y="142" text-anchor="middle">独自ドメインを使う場合</text>
+  </g>
+
+  <g id="g-sg-alb">
+    <rect class="area dot" x="38" y="206" width="404" height="72" rx="8"/>
+    <text class="t" x="240" y="269" text-anchor="middle"><tspan class="star">★ </tspan>セキュリティグループ：外から 80 番を許可</text>
+  </g>
+
+  <g id="g-alb">
+    <rect class="box" x="48" y="214" width="384" height="36" rx="6"/>
+    <text class="h" x="240" y="238" text-anchor="middle"><tspan class="star">★ </tspan>ALB（パブリックサブネット 1 と 2 に置く）</text>
+  </g>
+
+  <g id="g-sg-task">
+    <rect class="area dot" x="40" y="342" width="210" height="250" rx="8"/>
+    <rect class="area dot" x="276" y="342" width="210" height="250" rx="8"/>
+    <text class="t" x="145" y="524" text-anchor="middle"><tspan class="star">★ </tspan>セキュリティグループ：</text>
+    <text class="t" x="145" y="546" text-anchor="middle">受けるのは ALB からの</text>
+    <text class="t" x="145" y="568" text-anchor="middle">8080 だけ</text>
+    <text class="t" x="381" y="524" text-anchor="middle"><tspan class="star">★ </tspan>セキュリティグループ：</text>
+    <text class="t" x="381" y="546" text-anchor="middle">受けるのは ALB からの</text>
+    <text class="t" x="381" y="568" text-anchor="middle">8080 だけ</text>
+  </g>
+
+  <g id="g-tasks">
+    <rect class="box" x="56" y="372" width="178" height="126" rx="8"/>
+    <rect class="box" x="292" y="372" width="178" height="126" rx="8"/>
+    <text class="h" x="145" y="404" text-anchor="middle"><tspan class="star">★ </tspan>タスク</text>
+    <text class="h" x="381" y="404" text-anchor="middle"><tspan class="star">★ </tspan>タスク</text>
+    <text class="t" x="145" y="434" text-anchor="middle">Fargate（ARM64）</text>
+    <text class="t" x="145" y="458" text-anchor="middle">0.25 vCPU / 0.5 GB</text>
+    <text class="t" x="145" y="482" text-anchor="middle">パブリック IP あり</text>
+    <text class="t" x="381" y="434" text-anchor="middle">Fargate（ARM64）</text>
+    <text class="t" x="381" y="458" text-anchor="middle">0.25 vCPU / 0.5 GB</text>
+    <text class="t" x="381" y="482" text-anchor="middle">パブリック IP あり</text>
+  </g>
+
+  <!-- 利用者から ALB を通ってタスクへ -->
+  <path class="line" d="M262 184 L262 212"/>
+  <path class="line" d="M80 250 L80 370"/>
+  <path class="line" d="M412 250 L412 370"/>
+  <text class="t" x="88" y="304">8080</text>
+
+  <!-- タスクから出る通信。2本を合流させ、インターネットゲートウェイを通って AWS の API へ -->
+  <path class="bus" d="M190 372 L190 298 L406 298 A6 6 0 0 1 418 298 L468 298"/>
+  <path class="bus" d="M448 372 L448 298"/>
+  <circle cx="448" cy="298" r="3.5"/>
+  <path class="line" d="M468 298 L468 186"/>
+  <text class="t" x="301" y="292" text-anchor="middle">AWS の API へ</text>
+  <path class="bus" d="M476 168 L522 168 L522 282"/>
+  <path class="line" d="M522 168 L538 168"/>
+  <path class="line" d="M522 220 L538 220"/>
+  <path class="line" d="M522 282 L538 282"/>
+
+  <g id="g-igw">
+    <rect class="box" x="234" y="152" width="242" height="32" rx="6"/>
+    <text class="t" x="355" y="173" text-anchor="middle"><tspan class="star">★ </tspan>インターネットゲートウェイ</text>
+  </g>
+
+  <g id="g-github">
+    <rect class="box" x="554" y="16" width="252" height="56" rx="8"/>
+    <text class="h" x="680" y="40" text-anchor="middle"><tspan class="star">★ </tspan>GitHub Actions</text>
+    <text class="t" x="680" y="60" text-anchor="middle">ビルドとデプロイ</text>
+  </g>
+
+  <path class="line" d="M590 72 L590 140"/>
+  <text class="t" x="600" y="86">イメージを push</text>
+  <path class="line" d="M792 72 L792 358 L768 358"/>
+  <text class="t" x="784" y="86" text-anchor="end">デプロイ</text>
+
+  <g id="g-ecr">
+    <rect class="box" x="540" y="142" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="164" text-anchor="middle"><tspan class="star">★ </tspan>ECR</text>
+    <text class="t" x="653" y="184" text-anchor="middle">イメージ</text>
+  </g>
+
+  <g id="g-logs">
+    <rect class="box" x="540" y="204" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="226" text-anchor="middle"><tspan class="star">★ </tspan>CloudWatch Logs</text>
+    <text class="t" x="653" y="246" text-anchor="middle">アプリのログ</text>
+  </g>
+
+  <g id="g-ssm">
+    <rect class="box" x="540" y="266" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="288" text-anchor="middle"><tspan class="star">★ </tspan>SSM パラメータストア</text>
+    <text class="t" x="653" y="308" text-anchor="middle">シークレット</text>
+  </g>
+
+  <g id="g-service">
+    <rect class="box" x="540" y="332" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="354" text-anchor="middle"><tspan class="star">★ </tspan>ECS クラスターとサービス</text>
+    <text class="t" x="653" y="374" text-anchor="middle">タスクを2つに保つ</text>
+  </g>
+
+  <g id="g-taskdef">
+    <rect class="box" x="540" y="394" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="416" text-anchor="middle"><tspan class="star">★ </tspan>タスク定義</text>
+    <text class="t" x="653" y="436" text-anchor="middle">タスクの設計図</text>
+  </g>
+
+  <g id="g-iam">
+    <rect class="box" x="540" y="456" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="478" text-anchor="middle"><tspan class="star">★ </tspan>IAM ロール</text>
+    <text class="t" x="653" y="498" text-anchor="middle">タスク実行ロール、タスクロール</text>
+  </g>
+
+  <g id="g-oidc">
+    <rect class="box" x="540" y="518" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="540" text-anchor="middle"><tspan class="star">★ </tspan>OIDC プロバイダー</text>
+    <text class="t" x="653" y="560" text-anchor="middle">GitHub Actions 用のロール</text>
+  </g>
+
+  <g id="g-state">
+    <rect class="box" x="540" y="582" width="226" height="52" rx="8"/>
+    <text class="h" x="653" y="604" text-anchor="middle"><tspan class="star">★ </tspan>S3 バケット</text>
+    <text class="t" x="653" y="624" text-anchor="middle">Terraform の state</text>
+  </g>
+</svg>
+<script>
+  const focus = new URLSearchParams(location.search).get("focus") ?? "";
+  for (const name of focus.split(",").filter(Boolean)) {
+    const group = document.getElementById("g-" + name);
+    if (group) group.classList.add("focus");
+  }
+</script>
+</html>
