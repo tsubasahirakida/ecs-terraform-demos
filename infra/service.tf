@@ -72,8 +72,13 @@ resource "aws_ecs_service" "app" {
     ignore_changes = [task_definition]
   }
 
+  # タスクの起動に要るのに、上の設定からは参照していないもの。
+  # 書かないと、権限が付く前にサービスが作られることがある。
   depends_on = [
     aws_lb_listener_rule.app,
+    aws_iam_role_policy_attachment.execution,
+    aws_iam_role_policy.execution_secrets,
+    aws_iam_role_policy.task_exec,
     aws_iam_role_policy_attachment.ecs_infrastructure,
   ]
 }
