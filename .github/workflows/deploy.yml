@@ -52,10 +52,11 @@ jobs:
         id: image
         env:
           IMAGE: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+          ECR_REPOSITORY: ${{ vars.ECR_REPOSITORY }}
         run: |
           # タグを上書きできない設定（IMMUTABLE）なので、同じコミットでやり直すと push が失敗する。
           # すでにあるなら、ビルドと push を飛ばしてデプロイだけをやり直す。
-          if docker manifest inspect "$IMAGE" > /dev/null 2>&1; then
+          if aws ecr describe-images --repository-name "$ECR_REPOSITORY" --image-ids imageTag="$GITHUB_SHA" > /dev/null 2>&1; then
             echo "Image already exists. Skipping build."
           else
             docker build --build-arg GIT_SHA="$GITHUB_SHA" -t "$IMAGE" app
