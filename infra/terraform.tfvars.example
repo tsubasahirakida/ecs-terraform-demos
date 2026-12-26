@@ -8,9 +8,11 @@
 #   repo:<オーナー名>/<リポジトリ名>:ref:refs/heads/main
 # ID は次のコマンドで分かる。
 #   gh api repos/<オーナー名>/<リポジトリ名> --jq '.owner.id, .id'
-github_deploy_subjects = [
-  "repo:your-name@12345678/ecs-terraform-demos@123456789:ref:refs/heads/main",
-]
+# 空のあいだは、デプロイ用ロールを作らない。GitHub Actions を使うとき（第10章）に書き換える。
+github_deploy_subjects = []
+# github_deploy_subjects = [
+#   "repo:your-name@12345678/ecs-terraform-demos@123456789:ref:refs/heads/main",
+# ]
 
 # PR で plan を動かすとき（第18章）。
 # github_plan_subjects = [

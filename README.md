@@ -96,7 +96,7 @@ terraform init -backend-config="bucket=<state_bucket の値>"
 terraform apply -target=aws_ecr_repository.app
 ```
 
-`terraform.tfvars` の `github_deploy_subjects` は、自分のリポジトリの値に書き換えてください。
+`terraform.tfvars` は、このままで進められます。GitHub Actions からデプロイするときに `github_deploy_subjects` を書き換えます。
 
 ### 3. 最初のイメージを push する
 
@@ -118,7 +118,9 @@ curl "$(terraform output -raw app_url)/"
 
 ## GitHub Actions でデプロイする
 
-`terraform output` の値を、リポジトリの Variables に入れます。
+先に、`terraform.tfvars` の `github_deploy_subjects` を自分のリポジトリの値に書き換えて `terraform apply` します。デプロイ用のロールが作られます。
+
+次に、`terraform output` の値を、リポジトリの Variables に入れます。
 ロールの ARN だけは、アカウント ID を含むのでシークレットに入れます（公開リポジトリのログに出さないためです）。
 
 ```sh
