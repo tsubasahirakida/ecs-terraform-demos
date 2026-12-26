@@ -44,11 +44,11 @@ output "github_deploy_role_arn" {
 }
 
 output "github_plan_role_arn" {
-  description = "GitHub の Variables の AWS_PLAN_ROLE_ARN に入れる値"
+  description = "GitHub の Secrets の AWS_PLAN_ROLE_ARN に入れる値"
   value       = local.enable_plan_role ? aws_iam_role.github_plan[0].arn : null
 }
 
 output "github_apply_role_arn" {
-  description = "GitHub の Variables の AWS_APPLY_ROLE_ARN に入れる値"
+  description = "GitHub の Secrets の AWS_APPLY_ROLE_ARN に入れる値"
   value       = var.enable_terraform_apply_role ? aws_iam_role.github_apply[0].arn : null
 }
