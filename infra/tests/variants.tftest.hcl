@@ -99,6 +99,8 @@ run "defaults" {
 
   # 手元に terraform.tfvars があるとテストにも読み込まれるので、既定の値を明示する。
   variables {
+    deployment_strategy    = "ROLLING"
+    domain_name            = ""
     github_deploy_subjects = []
   }
 
