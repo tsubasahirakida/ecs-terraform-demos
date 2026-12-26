@@ -6,3 +6,4 @@
 *.tfbackend
 crash.log
 .DS_Store
+*.tfplan

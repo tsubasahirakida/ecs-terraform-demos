@@ -17,8 +17,10 @@ Go の小さな HTTP サーバーを、ECS on Fargate で動かし、GitHub Acti
 | --- | --- |
 | アプリのビルドと手元での実行 | 確認済み |
 | `terraform validate`、`terraform test`（プロバイダーをモックにした検査） | 確認済み |
-| AWS への `terraform apply` | **未実行** |
-| GitHub Actions からのデプロイ | **未実行** |
+| AWS への `terraform apply` と `destroy`（東京リージョン） | 確認済み（2026-12-27） |
+| GitHub Actions からのデプロイ（ローリング更新、失敗時の巻き戻し、Blue/Green） | 確認済み（2026-12-27） |
+| PR での `terraform plan` | 確認済み（2026-12-27） |
+| GitHub Actions からの `terraform apply`（`enable_terraform_apply_role`） | **未実行** |
 | 独自ドメインと HTTPS（`domain_name`） | **未実行** |
 
 ## 構成
@@ -139,6 +141,15 @@ cd infra
 terraform destroy
 cd ../bootstrap
 ```
+
+GitHub Actions が登録したタスク定義のリビジョンは、Terraform の管理外なので残ります。料金はかかりませんが、消すなら1つずつ登録を解除します。
+
+```sh
+aws ecs list-task-definitions --family-prefix ecs-demo-app
+aws ecs deregister-task-definition --task-definition ecs-demo-app:2
+```
+
+デプロイのワークフローが動かないよう、リポジトリの Variables から `ECS_SERVICE` も消しておきます。
 
 state 用のバケットはバージョニングを有効にしているので、中身を消してから `terraform destroy` します。
 バケットを残す場合の料金は、state のファイルの保存分だけです。
