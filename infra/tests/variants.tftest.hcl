@@ -97,6 +97,11 @@ mock_provider "aws" {
 run "defaults" {
   command = apply
 
+  # 手元に terraform.tfvars があるとテストにも読み込まれるので、既定の値を明示する。
+  variables {
+    github_deploy_subjects = []
+  }
+
   assert {
     condition     = startswith(output.app_url, "http://")
     error_message = "ドメインなしでは HTTP の URL になるはず"

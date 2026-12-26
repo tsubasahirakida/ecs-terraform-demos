@@ -80,6 +80,20 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = ["*"]
   }
 
+  # AWS から取ったタスク定義にはタグ（default_tags）が付いている。
+  # タグ付きで登録するには、登録とは別にこの権限が要る。
+  statement {
+    sid       = "TagTaskDefinition"
+    actions   = ["ecs:TagResource"]
+    resources = ["arn:aws:ecs:${var.region}:${local.account_id}:task-definition/${aws_ecs_task_definition.app.family}:*"]
+
+    condition {
+      test     = "StringEquals"
+      variable = "ecs:CreateAction"
+      values   = ["RegisterTaskDefinition"]
+    }
+  }
+
   statement {
     sid = "UpdateService"
     actions = [
