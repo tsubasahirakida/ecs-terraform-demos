@@ -101,6 +101,7 @@ terraform apply -target=aws_ecr_repository.app
 ### 3. 最初のイメージを push する
 
 ```sh
+export AWS_REGION=ap-northeast-1
 REPO=$(terraform output -raw ecr_repository_url)
 aws ecr get-login-password | docker login --username AWS --password-stdin "${REPO%%/*}"
 docker build --platform linux/arm64 --build-arg GIT_SHA=initial -t "$REPO:initial" ../app
