@@ -116,11 +116,12 @@ curl "$(terraform output -raw app_url)/"
 
 ## GitHub Actions でデプロイする
 
-`terraform output` の値を、リポジトリの Variables に入れます（シークレットではありません）。
+`terraform output` の値を、リポジトリの Variables に入れます。
+ロールの ARN だけは、アカウント ID を含むのでシークレットに入れます（公開リポジトリのログに出さないためです）。
 
 ```sh
+gh secret set AWS_DEPLOY_ROLE_ARN --body "$(terraform output -raw github_deploy_role_arn)"
 gh variable set AWS_REGION --body ap-northeast-1
-gh variable set AWS_DEPLOY_ROLE_ARN --body "$(terraform output -raw github_deploy_role_arn)"
 gh variable set ECR_REPOSITORY --body "$(terraform output -raw ecr_repository_name)"
 gh variable set ECS_CLUSTER --body "$(terraform output -raw cluster_name)"
 gh variable set ECS_SERVICE --body "$(terraform output -raw service_name)"
@@ -129,7 +130,7 @@ gh variable set CONTAINER_NAME --body "$(terraform output -raw container_name)"
 ```
 
 `app/` を変更して `main` に push すると、`deploy.yml` が動きます。
-`AWS_DEPLOY_ROLE_ARN` が空のあいだは、ジョブはスキップされます。
+`ECS_SERVICE` が空のあいだは、ジョブはスキップされます。
 
 ## 片付け
 

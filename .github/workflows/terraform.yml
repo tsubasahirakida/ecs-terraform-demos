@@ -50,10 +50,10 @@ jobs:
   plan:
     needs: validate
     runs-on: ubuntu-24.04
-    # ロールを設定してあり、同じリポジトリからの PR のときだけ動かす。
+    # plan を有効にしてあり、同じリポジトリからの PR のときだけ動かす。
     if: >-
       github.event_name == 'pull_request' &&
-      vars.AWS_PLAN_ROLE_ARN != '' &&
+      vars.TERRAFORM_PLAN_ENABLED == 'true' &&
       github.event.pull_request.head.repo.full_name == github.repository
     timeout-minutes: 15
     permissions:
@@ -68,20 +68,21 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_PLAN_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_PLAN_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
 
-      # 手元の terraform.tfvars と同じ内容を、リポジトリの Variables に入れておく。
+      # 手元の terraform.tfvars と同じ内容を、リポジトリのシークレットに入れておく（アカウント ID を含むため）。
       - name: Write tfvars
         working-directory: infra
         env:
-          TFVARS: ${{ vars.TFVARS }}
+          TFVARS: ${{ secrets.TFVARS }}
         run: printf '%s\n' "$TFVARS" > terraform.tfvars
 
       - name: Plan
         working-directory: infra
         env:
-          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
         run: |
           terraform init -backend-config="bucket=$STATE_BUCKET"
           terraform plan -no-color
@@ -94,7 +95,7 @@ jobs:
       github.event_name == 'workflow_dispatch' &&
       inputs.apply &&
       github.ref == 'refs/heads/main' &&
-      vars.AWS_APPLY_ROLE_ARN != ''
+      vars.TERRAFORM_APPLY_ENABLED == 'true'
     timeout-minutes: 30
     # Environment に承認者を設定しておくと、承認されるまでここで止まる。
     environment: production
@@ -110,19 +111,20 @@ jobs:
 
       - uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_APPLY_ROLE_ARN }}
+          role-to-assume: ${{ secrets.AWS_APPLY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
 
       - name: Write tfvars
         working-directory: infra
         env:
-          TFVARS: ${{ vars.TFVARS }}
+          TFVARS: ${{ secrets.TFVARS }}
         run: printf '%s\n' "$TFVARS" > terraform.tfvars
 
       - name: Apply
         working-directory: infra
         env:
-          STATE_BUCKET: ${{ vars.TF_STATE_BUCKET }}
+          STATE_BUCKET: ${{ secrets.TF_STATE_BUCKET }}
         run: |
           terraform init -backend-config="bucket=$STATE_BUCKET"
           terraform apply -auto-approve -no-color

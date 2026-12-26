@@ -25,8 +25,8 @@ jobs:
   deploy:
     # Fargate のタスクが ARM64 なので、ランナーも arm64 にしてそのままビルドする。
     runs-on: ubuntu-24.04-arm
-    # ロールの ARN を設定するまでは動かさない。
-    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    # デプロイ先を設定するまでは動かさない。
+    if: vars.ECS_SERVICE != ''
     timeout-minutes: 30
     permissions:
       contents: read
@@ -38,8 +38,11 @@ jobs:
       - name: Configure AWS credentials
         uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
         with:
-          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          # ARN はアカウント ID を含む。公開リポジトリのログに出ないよう、シークレットに入れる。
+          role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
           aws-region: ${{ vars.AWS_REGION }}
+          # ECR の URL などに含まれるアカウント ID も、ログでは伏せる。
+          mask-aws-account-id: true
 
       - name: Log in to ECR
         id: ecr
