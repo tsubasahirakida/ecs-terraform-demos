@@ -71,7 +71,8 @@ data "aws_iam_policy_document" "github_deploy" {
     resources = [aws_ecr_repository.app.arn]
   }
 
-  # この2つは、リソースを絞れない API。
+  # DescribeTaskDefinition は、リソースを絞れない API。
+  # RegisterTaskDefinition はタスク定義の ARN で絞れるが、ここでは絞っていない。
   statement {
     sid = "TaskDefinition"
     actions = [

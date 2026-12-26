@@ -39,7 +39,7 @@ output "log_group" {
 }
 
 output "github_deploy_role_arn" {
-  description = "GitHub の Variables の AWS_DEPLOY_ROLE_ARN に入れる値"
+  description = "GitHub の Secrets の AWS_DEPLOY_ROLE_ARN に入れる値"
   value       = local.enable_deploy_role ? aws_iam_role.github_deploy[0].arn : null
 }
 
