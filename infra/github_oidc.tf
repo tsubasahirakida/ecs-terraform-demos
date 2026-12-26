@@ -162,6 +162,8 @@ resource "aws_iam_role" "github_plan" {
   assume_role_policy = data.aws_iam_policy_document.github_plan_assume.json
 }
 
+# ReadOnlyAccess は、アカウント内のほかの S3 オブジェクトや SSM の値も読める。
+# ほかのシステムがあるアカウントでは、対象を絞ったポリシーに替える。
 resource "aws_iam_role_policy_attachment" "github_plan_readonly" {
   count = local.enable_plan_role ? 1 : 0
 

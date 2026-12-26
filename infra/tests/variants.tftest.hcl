@@ -137,6 +137,11 @@ run "github_roles" {
   }
 
   assert {
+    condition     = output.github_plan_role_arn != null
+    error_message = "plan 用ロールが作られるはず"
+  }
+
+  assert {
     condition     = output.github_apply_role_arn != null
     error_message = "apply 用ロールが作られるはず"
   }
@@ -147,6 +152,7 @@ run "apply_role_needs_subjects" {
 
   variables {
     enable_terraform_apply_role = true
+    github_apply_subjects       = []
   }
 
   expect_failures = [aws_iam_role.github_apply]

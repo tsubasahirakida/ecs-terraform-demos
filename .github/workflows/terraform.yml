@@ -98,6 +98,7 @@ jobs:
       vars.TERRAFORM_APPLY_ENABLED == 'true'
     timeout-minutes: 30
     # Environment に承認者を設定しておくと、承認されるまでここで止まる。
+    # 上の if はワークフローを書き換えれば外せるので、デプロイできるブランチも Environment 側で main に絞る。
     environment: production
     permissions:
       contents: read
