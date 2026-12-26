@@ -1,0 +1,75 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      fail_healthcheck:
+        description: "ヘルスチェックに失敗するタスクをデプロイする（巻き戻しを見るため）"
+        type: boolean
+        default: false
+
+# 同じサービスへのデプロイを同時に走らせない。
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    # Fargate のタスクが ARM64 なので、ランナーも arm64 にしてそのままビルドする。
+    runs-on: ubuntu-24.04-arm
+    # ロールの ARN を設定するまでは動かさない。
+    if: vars.AWS_DEPLOY_ROLE_ARN != ''
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      id-token: write # OIDC トークンを受け取るために要る
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@789683517d297d8e6dae7a179e3ab5483a61a739 # v6.3.3
+        with:
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@4e2d8e39d7a39068ab482ed3757ebcfbe06f5e47 # v2.2.1
+
+      - name: Build and push image
+        id: image
+        env:
+          IMAGE: ${{ steps.ecr.outputs.registry }}/${{ vars.ECR_REPOSITORY }}:${{ github.sha }}
+        run: |
+          docker build --build-arg GIT_SHA="$GITHUB_SHA" -t "$IMAGE" app
+          docker push "$IMAGE"
+          echo "uri=$IMAGE" >> "$GITHUB_OUTPUT"
+
+      # AWS にある最新のタスク定義を取り、イメージだけを差し替える。
+      - name: Render task definition
+        id: render
+        uses: aws-actions/amazon-ecs-render-task-definition@312c0ac6c469114106a46ec75c89d84f232c0ddc # v1.9.2
+        with:
+          task-definition-family: ${{ vars.ECS_TASK_FAMILY }}
+          container-name: ${{ vars.CONTAINER_NAME }}
+          image: ${{ steps.image.outputs.uri }}
+          environment-variables: |
+            FAIL_HEALTHCHECK=${{ inputs.fail_healthcheck && 'true' || 'false' }}
+
+      - name: Deploy to ECS
+        uses: aws-actions/amazon-ecs-deploy-task-definition@9063232df05ea8445e5f7a43715a5e9b8a5cfa9f # v2.6.5
+        with:
+          task-definition: ${{ steps.render.outputs.task-definition }}
+          cluster: ${{ vars.ECS_CLUSTER }}
+          service: ${{ vars.ECS_SERVICE }}
+          wait-for-service-stability: true
+          wait-for-minutes: 15

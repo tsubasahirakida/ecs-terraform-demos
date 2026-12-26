@@ -1,0 +1,26 @@
+# このファイルを terraform.tfvars にコピーして、自分の値に書き換える。
+# terraform.tfvars は .gitignore に入れてある。
+
+# GitHub Actions の OIDC トークンの sub。
+# 2026-07-15 より後に作ったリポジトリは、ID を含む形になる。
+#   repo:<オーナー名>@<オーナーID>/<リポジトリ名>@<リポジトリID>:ref:refs/heads/main
+# それより前に作ったリポジトリは、次の形。
+#   repo:<オーナー名>/<リポジトリ名>:ref:refs/heads/main
+# ID は次のコマンドで分かる。
+#   gh api repos/<オーナー名>/<リポジトリ名> --jq '.owner.id, .id'
+github_deploy_subjects = [
+  "repo:your-name@12345678/ecs-terraform-demos@123456789:ref:refs/heads/main",
+]
+
+# PR で plan を動かすとき（第18章）。
+# github_plan_subjects = [
+#   "repo:your-name@12345678/ecs-terraform-demos@123456789:pull_request",
+# ]
+# state_bucket = "ecs-demo-tfstate-123456789012"
+
+# 独自ドメインで HTTPS にするとき（第17章）。Route 53 にホストゾーンが要る。
+# domain_name = "example.com"
+# subdomain   = "app"
+
+# Blue/Green デプロイにするとき（第14章）。
+# deployment_strategy = "BLUE_GREEN"
